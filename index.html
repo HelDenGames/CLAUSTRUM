@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CLAUSTRUM — HelDen Games</title>
+  <meta name="description" content="CLAUSTRUM by HelDen Games — an atmospheric first-person adventure set in a brutalist megastructure with PS1-era graphics.">
+  <meta name="theme-color" content="#0a0a09">
+  <meta property="og:title" content="CLAUSTRUM — HelDen Games">
+  <meta property="og:description" content="Atmospheric first-person adventure in a brutalist megastructure with PS1-era graphics. Demo coming early January 2027.">
+  <meta property="og:type" content="website">
+  <!-- Когда узнаешь адрес сайта, можно раскомментировать и указать полный путь к логотипу:
+  <meta property="og:image" content="https://USERNAME.github.io/logo.png">
+  -->
+  <style>
+    :root {
+      --bg: #0a0a09;
+      --surface: #121210;
+      --surface-hover: #1c1b18;
+      --border: #2e2c26;
+      --border-strong: #575245;
+      --text: #d8d5cc;
+      --muted: #8a867b;
+      --accent: #cf6e28;
+      --status: #7fa8a3;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100%;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: "Courier New", Consolas, ui-monospace, SFMono-Regular, Menlo, monospace;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 28px 16px;
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      background-size: 32px 32px;
+      position: relative;
+    }
+
+    /* Лёгкий ретро-эффект сканлайнов, не мешающий чтению */
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(0, 0, 0, 0) 0px,
+        rgba(0, 0, 0, 0) 2px,
+        rgba(0, 0, 0, 0.22) 3px
+      );
+      z-index: 10;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 480px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 24px 22px 20px;
+      position: relative;
+      z-index: 1;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    /* Угловые бруталистские метки */
+    .corner {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border-color: var(--border-strong);
+      border-style: solid;
+      pointer-events: none;
+    }
+    .corner.tl { top: -1px; left: -1px; border-width: 2px 0 0 2px; }
+    .corner.tr { top: -1px; right: -1px; border-width: 2px 2px 0 0; }
+    .corner.bl { bottom: -1px; left: -1px; border-width: 0 0 2px 2px; }
+    .corner.br { bottom: -1px; right: -1px; border-width: 0 2px 2px 0; }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+      text-transform: uppercase;
+    }
+
+    .lang-switch {
+      display: flex;
+      gap: 4px;
+    }
+
+    .lang-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+      font: inherit;
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      padding: 2px 6px;
+      cursor: pointer;
+    }
+
+    .lang-btn.active {
+      color: var(--text);
+      border-color: var(--border-strong);
+      background: #1a1916;
+    }
+
+    .hero {
+      padding: 24px 0 20px;
+      text-align: center;
+    }
+
+    .logo-img {
+      display: block;
+      max-width: 290px;
+      width: 100%;
+      height: auto;
+      margin: 0 auto 14px;
+      /* Поменяй на pixelated, если логотип выполнен в пиксель-арте */
+      image-rendering: auto;
+    }
+
+    .logo-fallback {
+      font-size: 32px;
+      letter-spacing: 0.18em;
+      color: var(--accent);
+      margin-bottom: 14px;
+      font-weight: 700;
+    }
+
+    .tagline {
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--text);
+      max-width: 400px;
+      margin: 0 auto 14px;
+    }
+
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--status);
+      border: 1px solid rgba(127, 168, 163, 0.3);
+      padding: 4px 10px;
+      background: rgba(127, 168, 163, 0.06);
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      background: var(--status);
+    }
+
+    .links {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .link-btn {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      text-decoration: none;
+      color: var(--text);
+      border: 1px solid var(--border);
+      background: #151412;
+      padding: 13px 14px;
+      font-size: 13px;
+      transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+    }
+
+    .link-btn:hover {
+      background: var(--surface-hover);
+      border-color: var(--border-strong);
+    }
+
+    .link-btn.primary {
+      border-color: var(--accent);
+      background: rgba(207, 110, 40, 0.1);
+    }
+
+    .link-btn.primary:hover {
+      background: var(--accent);
+      color: #0a0a09;
+    }
+
+    .link-btn.primary:hover .link-meta {
+      color: #1c1610;
+    }
+
+    .link-label {
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .link-meta {
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+    }
+
+    .email-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .copy-btn {
+      background: #151412;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font: inherit;
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 0 12px;
+      cursor: pointer;
+      transition: border-color 0.12s ease, color 0.12s ease;
+    }
+
+    .copy-btn:hover {
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+
+    .footer {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+    }
+
+    .tag {
+      color: var(--accent);
+    }
+
+    @media (max-width: 440px) {
+      .card { padding: 20px 16px 18px; }
+      .link-btn { padding: 12px; }
+      .link-meta { font-size: 10px; }
+      .logo-fallback { font-size: 26px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <span class="corner tl"></span>
+    <span class="corner tr"></span>
+    <span class="corner bl"></span>
+    <span class="corner br"></span>
+
+    <header class="topbar">
+      <span>HelDen Games // AppID 5011040</span>
+      <div class="lang-switch" role="group" aria-label="Language switch">
+        <button class="lang-btn active" type="button" data-lang="en">EN</button>
+        <button class="lang-btn" type="button" data-lang="ru">RU</button>
+      </div>
+    </header>
+
+    <section class="hero">
+      <img
+        src="logo.png"
+        alt="CLAUSTRUM"
+        class="logo-img"
+        onerror="this.style.display='none'; document.getElementById('logo-fallback').style.display='block';"
+      >
+      <h1 id="logo-fallback" class="logo-fallback" style="display:none;">CLAUSTRUM</h1>
+
+      <p class="tagline"
+         data-en="An atmospheric first-person adventure set in a brutalist megastructure with PS1-era graphics."
+         data-ru="Атмосферное приключение от первого лица в бруталистской мегаструктуре с графикой в духе PS1.">
+        An atmospheric first-person adventure set in a brutalist megastructure with PS1-era graphics.
+      </p>
+
+      <div class="status">
+        <span class="status-dot"></span>
+        <span data-en="Demo: early January 2027" data-ru="Демо: начало января 2027">Demo: early January 2027</span>
+      </div>
+    </section>
+
+    <nav class="links" aria-label="Game links">
+      <a class="link-btn primary" href="https://store.steampowered.com/app/5011040/CLAUSTRUM/" target="_blank" rel="noopener noreferrer">
+        <span class="link-label" data-en="Wishlist on Steam" data-ru="В список желаемого (Steam)">Wishlist on Steam</span>
+        <span class="link-meta">STEAM ↗</span>
+      </a>
+
+      <a class="link-btn" href="https://t.me/claustrum424" target="_blank" rel="noopener noreferrer">
+        <span class="link-label">Telegram</span>
+        <span class="link-meta">t.me/claustrum424 ↗</span>
+      </a>
+
+      <a class="link-btn" href="https://discord.gg/wvTHrmE6g" target="_blank" rel="noopener noreferrer">
+        <span class="link-label">Discord</span>
+        <span class="link-meta" data-en="Community ↗" data-ru="Сообщество ↗">Community ↗</span>
+      </a>
+
+      <!-- Позже можно раскомментировать и подставить свои ссылки:
+      <a class="link-btn" href="https://www.youtube.com/..." target="_blank" rel="noopener noreferrer">
+        <span class="link-label">YouTube</span>
+        <span class="link-meta">Trailers &amp; Clips ↗</span>
+      </a>
+      <a class="link-btn" href="https://..." target="_blank" rel="noopener noreferrer">
+        <span class="link-label">itch.io</span>
+        <span class="link-meta">Press Kit / Demo ↗</span>
+      </a>
+      <a class="link-btn" href="https://x.com/..." target="_blank" rel="noopener noreferrer">
+        <span class="link-label">X (Twitter)</span>
+        <span class="link-meta">@handle ↗</span>
+      </a>
+      -->
+    </nav>
+
+    <div class="email-row">
+      <a class="link-btn" href="mailto:heldenprodukt@gmail.com">
+        <span class="link-label" data-en="Contact" data-ru="Почта">Contact</span>
+        <span class="link-meta">heldenprodukt@gmail.com</span>
+      </a>
+      <button class="copy-btn" type="button" id="copy-btn" data-en="Copy" data-ru="Копия">Copy</button>
+    </div>
+
+    <footer class="footer">
+      <span>© 2026 HelDen Games</span>
+      <span class="tag">#CLAUSTRUMtheGame</span>
+    </footer>
+  </main>
+
+  <script>
+    let currentLang = "en";
+    const langButtons = document.querySelectorAll(".lang-btn");
+    const translatable = document.querySelectorAll("[data-en]");
+    const copyBtn = document.getElementById("copy-btn");
+
+    function setLanguage(lang) {
+      currentLang = lang;
+      document.documentElement.lang = lang;
+      langButtons.forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.lang === lang);
+      });
+      translatable.forEach(el => {
+        el.textContent = el.dataset[lang];
+      });
+    }
+
+    langButtons.forEach(btn => {
+      btn.addEventListener("click", () => setLanguage(btn.dataset.lang));
+    });
+
+    copyBtn.addEventListener("click", async () => {
+      const email = "heldenprodukt@gmail.com";
+      try {
+        await navigator.clipboard.writeText(email);
+      } catch (e) {
+        const tmp = document.createElement("textarea");
+        tmp.value = email;
+        document.body.appendChild(tmp);
+        tmp.select();
+        document.execCommand("copy");
+        document.body.removeChild(tmp);
+      }
+      copyBtn.textContent = currentLang === "ru" ? "OK!" : "Copied";
+      setTimeout(() => {
+        copyBtn.textContent = copyBtn.dataset[currentLang];
+      }, 1500);
+    });
+  </script>
+</body>
+</html>
